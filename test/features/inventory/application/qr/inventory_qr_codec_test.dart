@@ -3,6 +3,46 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hit_the_deck_manager/features/inventory/application/qr/inventory_qr_codec.dart';
 
 void main() {
+  group('compact portable inventory QR', () {
+    test('round trips mixed-case Firestore IDs without changing identity', () {
+      for (final id in [
+        'AbCdEfGhIjKlMnOpQrSt',
+        '00000000000000000000',
+        'zzzzzzzzzzzzzzzzzzzz',
+        '0a9z8Y7X6W5V4U3T2s1R',
+      ]) {
+        final payload = InventoryQrCodec.encodePortableInventoryItemId(id);
+        expect(payload.length, 25);
+        expect(payload.startsWith('HT:'), isTrue);
+        expect(InventoryQrCodec.tryParseInventoryItemId(payload), id);
+      }
+    });
+
+    test('rejects malformed and out-of-range compact values', () {
+      expect(InventoryQrCodec.tryParseInventoryItemId('HT:123'), isNull);
+      expect(
+        InventoryQrCodec.tryParseInventoryItemId(
+          'HT:${List.filled(22, 'a').join()}',
+        ),
+        isNull,
+      );
+      expect(
+        InventoryQrCodec.tryParseInventoryItemId(
+          'HT:${List.filled(22, '/').join()}',
+        ),
+        isNull,
+      );
+    });
+
+    test('retains URI format for IDs outside the compact format', () {
+      final payload = InventoryQrCodec.encodePortableInventoryItemId(
+        'item-123',
+      );
+      expect(payload, 'hitthedeck://inventory/item-123');
+      expect(InventoryQrCodec.tryParseInventoryItemId(payload), 'item-123');
+    });
+  });
+
   group('InventoryQrCodec.encodeInventoryItemId', () {
     test('creates the inventory QR URI', () {
       expect(

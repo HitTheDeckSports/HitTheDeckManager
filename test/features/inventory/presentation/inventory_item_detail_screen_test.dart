@@ -630,6 +630,24 @@ void main() {
     );
     expect(find.byKey(const Key('inventoryPrintLabelButton')), findsOneWidget);
     expect(find.text('Print Label'), findsOneWidget);
+
+    // A narrow phone must keep both print actions and Close on separate rows.
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.binding.setSurfaceSize(const Size(360, 760));
+    await tester.pumpAndSettle();
+    final portable = tester.getRect(
+      find.byKey(const Key('inventoryPrintCplm10Button')),
+    );
+    final avery = tester.getRect(
+      find.byKey(const Key('inventoryPrintLabelButton')),
+    );
+    final close = tester.getRect(
+      find.byKey(const Key('inventoryQrCloseButton')),
+    );
+    expect(portable.bottom, lessThanOrEqualTo(avery.top));
+    expect(avery.bottom, lessThanOrEqualTo(close.top));
+    expect(portable.width, closeTo(avery.width, 1));
+    expect(tester.takeException(), isNull);
   });
   testWidgets('Print Label opens Avery starting position selection', (
     WidgetTester tester,

@@ -7,6 +7,8 @@ import '../../../core/errors/app_exception.dart';
 import '../../../shared/presentation/widgets/app_page.dart';
 import '../../authentication/presentation/providers/authentication_providers.dart';
 import '../../authentication/presentation/providers/authorization_providers.dart';
+import '../../inventory/application/labels/cplm10_printer_service.dart';
+import '../../inventory/presentation/widgets/cplm10_printer_dialog.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -30,6 +32,15 @@ class SettingsScreen extends ConsumerWidget {
               'Additional application preferences will be added here.',
             ),
           ),
+          if (const Cplm10PrinterService().isSupported)
+            ListTile(
+              key: const Key('settingsCplm10PrinterTile'),
+              leading: const Icon(Icons.print_outlined),
+              title: const Text('Portable Label Printer'),
+              subtitle: const Text('Configure the CPLM10 Bluetooth printer.'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showCplm10PrinterDialog(context),
+            ),
           const SizedBox(height: 24),
           const _SettingsSectionHeader(title: 'Inventory'),
           ListTile(

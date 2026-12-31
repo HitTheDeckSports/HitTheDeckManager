@@ -15,6 +15,7 @@ void main() {
         model: 'Spec H1',
         acquisitionType: AcquisitionType.purchased,
         acquisitionValueCents: 10000,
+        askingPriceCents: 14999,
       );
 
       final label = InventoryLabelData.fromInventoryItem(item);
@@ -22,6 +23,7 @@ void main() {
       expect(label.qrValue, 'hitthedeck://inventory/item-123');
       expect(label.inventoryNumber, 'BAT-2608-0100');
       expect(label.displayName, 'Combat Spec H1');
+      expect(label.askingPriceCents, 14999);
     });
 
     test('uses brand only when model is blank', () {
