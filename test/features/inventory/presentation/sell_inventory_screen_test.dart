@@ -13,6 +13,7 @@ import 'package:hit_the_deck_manager/features/contacts/domain/models/contact.dar
 import 'package:hit_the_deck_manager/features/contacts/presentation/providers/contact_providers.dart';
 import 'package:hit_the_deck_manager/features/transactions/data/repositories/in_memory_deal_repository.dart';
 import 'package:hit_the_deck_manager/features/transactions/data/repositories/in_memory_transaction_repository.dart';
+import 'package:hit_the_deck_manager/features/transactions/domain/models/transaction_enums.dart';
 import 'package:hit_the_deck_manager/features/transactions/presentation/providers/deal_providers.dart';
 import 'package:hit_the_deck_manager/features/transactions/presentation/providers/transaction_providers.dart';
 
@@ -374,6 +375,15 @@ void main() {
 
     await tester.pumpAndSettle();
 
+    final paymentField = find.byKey(
+      const Key('sellInventoryPaymentMethodField'),
+    );
+    await tester.ensureVisible(paymentField);
+    await tester.tap(paymentField);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cash App').last);
+    await tester.pumpAndSettle();
+
     final buyerField = find.byKey(const Key('sellInventoryBuyerField'));
 
     await tester.ensureVisible(buyerField);
@@ -394,6 +404,7 @@ void main() {
     expect(sales, hasLength(1));
     expect(sales.single.inventoryItemId, 'item-1');
     expect(sales.single.buyerContactId, 'contact-1');
+    expect(sales.single.paymentMethod, PaymentMethod.cashApp);
 
     final soldItem = await inventoryRepository.getInventoryItem('item-1');
 

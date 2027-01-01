@@ -185,6 +185,42 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Each payment method stores its QR and optional logo together with its
+    // configuration, so edits are atomic. Never allow public payment writes.
+    function validPaymentMethod(methodId) {
+      let data = request.resource.data;
+      let fields = ['name', 'order', 'enabled', 'removed', 'revision',
+                    'qrImage', 'logoImage', 'updatedBy', 'updatedAt'];
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
+          && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+          && data.order is int && data.order >= 0 && data.order <= 100000
+          && data.enabled is bool && data.removed is bool
+          && data.revision is int && data.revision >= 1
+          && data.updatedBy == request.auth.uid && data.updatedAt == request.time
+          && (data.qrImage == null || (data.qrImage is bytes
+              && data.qrImage.size() > 0 && data.qrImage.size() <= 819200))
+          && (data.logoImage == null || (data.logoImage is bytes
+              && data.logoImage.size() > 0 && data.logoImage.size() <= 102400))
+          && (
+            (data.removed == true && data.enabled == false
+             && data.qrImage == null && data.logoImage == null)
+            || (data.removed == false
+                && (data.qrImage != null
+                    || methodId in ['zelle', 'cash_app', 'venmo']))
+          );
+    }
+
+    match /payment_methods/{methodId} {
+      allow read: if isAuthorizedAppUser();
+      allow create: if isAdmin() && validPaymentMethod(methodId)
+          && request.resource.data.revision == 1;
+      allow update: if isAdmin() && validPaymentMethod(methodId)
+          && request.resource.data.revision == resource.data.revision + 1;
+      // A removed built-in method needs a tombstone, otherwise it reappears.
+      // Removing a method also clears its imported images.
+      allow delete: if false;
+    }
+
     // Everything else remains denied until deliberately opened.
     match /{document=**} {
       allow read, write: if false;

@@ -1,11 +1,31 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:hit_the_deck_manager/features/inventory/application/qr/inventory_qr_scan_resolver.dart';
+import 'package:hit_the_deck_manager/features/inventory/application/qr/inventory_qr_codec.dart';
 import 'package:hit_the_deck_manager/features/inventory/data/repositories/in_memory_inventory_repository.dart';
 import 'package:hit_the_deck_manager/features/inventory/domain/models/inventory_enums.dart';
 import 'package:hit_the_deck_manager/features/inventory/domain/models/inventory_item.dart';
 
 void main() {
+  test('compact portable label resolves the exact same saved record', () async {
+    const item = InventoryItem(
+      id: 'AbCdEfGhIjKlMnOpQrSt',
+      inventoryNumber: 'BAT-2608-0123',
+      category: InventoryCategory.bat,
+      brand: 'Combat',
+      acquisitionType: AcquisitionType.purchased,
+      acquisitionValueCents: 10000,
+    );
+    final repository = InMemoryInventoryRepository(initialItems: [item]);
+    addTearDown(repository.dispose);
+    final resolver = InventoryQrScanResolver(repository: repository);
+    final result = await resolver.resolve(
+      InventoryQrCodec.encodePortableInventoryItemId(item.id!),
+    );
+    expect(result.type, InventoryQrScanResultType.valid);
+    expect(result.itemId, item.id);
+  });
+
   test('returns invalidCode for a non-inventory QR value', () async {
     final repository = InMemoryInventoryRepository();
     addTearDown(repository.dispose);

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/theme/app_theme.dart';
 import '../features/authentication/presentation/providers/app_permissions_provider.dart';
 import '../features/authentication/presentation/providers/authentication_controller.dart';
+import '../features/payments/presentation/payment_qr_dialog.dart';
 import 'app_routes.dart';
 
 class AppShell extends ConsumerWidget {
@@ -271,6 +272,12 @@ class AppShell extends ConsumerWidget {
                 onPressed: () => context.push(AppRoutes.search),
               ),
               IconButton(
+                key: const Key('globalPaymentHeaderButton'),
+                tooltip: 'Payment QR codes',
+                icon: const Icon(Icons.attach_money),
+                onPressed: () => showPaymentQrDialog(context),
+              ),
+              IconButton(
                 key: const Key('globalSettingsHeaderButton'),
                 tooltip: 'Settings',
                 icon: const Icon(Icons.settings_outlined),
@@ -513,34 +520,40 @@ class _BrandMark extends StatelessWidget {
       children: [
         const Icon(Icons.sports_baseball, color: Colors.white, size: 35),
         const SizedBox(width: 9),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: const [
-            Text(
-              'HIT THE DECK',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                height: 1.0,
-                fontWeight: FontWeight.w900,
-                fontStyle: FontStyle.italic,
-                letterSpacing: 0.4,
-              ),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                Text(
+                  'HIT THE DECK',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    height: 1.0,
+                    fontWeight: FontWeight.w900,
+                    fontStyle: FontStyle.italic,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'MANAGER',
+                  style: TextStyle(
+                    color: AppTheme.primaryRed,
+                    fontSize: 13,
+                    height: 1.0,
+                    fontWeight: FontWeight.w900,
+                    fontStyle: FontStyle.italic,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: 2),
-            Text(
-              'MANAGER',
-              style: TextStyle(
-                color: AppTheme.primaryRed,
-                fontSize: 13,
-                height: 1.0,
-                fontWeight: FontWeight.w900,
-                fontStyle: FontStyle.italic,
-                letterSpacing: 1.0,
-              ),
-            ),
-          ],
+          ),
         ),
       ],
     );

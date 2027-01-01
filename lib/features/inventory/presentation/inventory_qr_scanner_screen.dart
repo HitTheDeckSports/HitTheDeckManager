@@ -27,6 +27,8 @@ class _InventoryQrScannerScreenState
     super.initState();
 
     _scannerController = MobileScannerController(
+      cameraResolution: const Size(1920, 1080),
+      autoZoom: true,
       formats: const [BarcodeFormat.qrCode],
     );
   }
@@ -141,6 +143,7 @@ class _InventoryQrScannerScreenState
               child: MobileScanner(
                 key: const Key('inventoryQrScanner'),
                 controller: _scannerController,
+                tapToFocus: true,
                 onDetect: _handleDetection,
               ),
             ),

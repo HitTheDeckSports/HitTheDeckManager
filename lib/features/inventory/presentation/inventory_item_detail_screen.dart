@@ -26,10 +26,12 @@ import '../domain/models/inventory_item.dart';
 import 'providers/inventory_controller.dart';
 import 'providers/inventory_location_providers.dart';
 import 'providers/inventory_providers.dart';
+import '../application/labels/cplm10_printer_service.dart';
 import '../application/labels/inventory_label_data.dart';
 import '../application/labels/inventory_label_pdf_generator.dart';
 import '../application/labels/inventory_label_template.dart';
 import '../application/qr/inventory_qr_codec.dart';
+import 'widgets/cplm10_printer_dialog.dart';
 
 class InventoryItemDetailScreen extends ConsumerWidget {
   const InventoryItemDetailScreen({required this.itemId, super.key});
@@ -872,43 +874,67 @@ class _InventoryQrDialog extends StatelessWidget {
           ],
         ),
       ),
+      actionsAlignment: MainAxisAlignment.center,
+      actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
       actions: [
-        TextButton(
-          key: const Key('inventoryQrCloseButton'),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-          child: const Text('Close'),
-        ),
-        FilledButton.icon(
-          key: const Key('inventoryPrintLabelButton'),
-          onPressed: () async {
-            final startingPosition = await showDialog<int>(
-              context: context,
-              builder: (context) {
-                return const _InventoryLabelPositionDialog();
-              },
-            );
+        SizedBox(
+          width: 320,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (const Cplm10PrinterService().isSupported) ...[
+                FilledButton.icon(
+                  key: const Key('inventoryPrintCplm10Button'),
+                  onPressed: () => showCplm10PrinterDialog(
+                    context,
+                    label: InventoryLabelData.fromInventoryItem(item),
+                  ),
+                  icon: const Icon(Icons.bluetooth),
+                  label: const Text('Print CPLM10'),
+                ),
+                const SizedBox(height: 8),
+              ],
+              FilledButton.icon(
+                key: const Key('inventoryPrintLabelButton'),
+                onPressed: () async {
+                  final startingPosition = await showDialog<int>(
+                    context: context,
+                    builder: (context) {
+                      return const _InventoryLabelPositionDialog();
+                    },
+                  );
 
-            if (startingPosition == null || !context.mounted) {
-              return;
-            }
+                  if (startingPosition == null || !context.mounted) {
+                    return;
+                  }
 
-            final label = InventoryLabelData.fromInventoryItem(item);
+                  final label = InventoryLabelData.fromInventoryItem(item);
 
-            await Printing.layoutPdf(
-              name: '${label.inventoryNumber}-label.pdf',
-              onLayout: (_) {
-                return InventoryLabelPdfGenerator.generateSingleLabelSheet(
-                  label: label,
-                  template: InventoryLabelTemplate.avery5366,
-                  startingPosition: startingPosition,
-                );
-              },
-            );
-          },
-          icon: const Icon(Icons.print_outlined),
-          label: const Text('Print Label'),
+                  await Printing.layoutPdf(
+                    name: '${label.inventoryNumber}-label.pdf',
+                    onLayout: (_) {
+                      return InventoryLabelPdfGenerator.generateSingleLabelSheet(
+                        label: label,
+                        template: InventoryLabelTemplate.avery5366,
+                        startingPosition: startingPosition,
+                      );
+                    },
+                  );
+                },
+                icon: const Icon(Icons.print_outlined),
+                label: const Text('Print Label'),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                key: const Key('inventoryQrCloseButton'),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: const Text('Close'),
+              ),
+            ],
+          ),
         ),
       ],
     );

@@ -966,5 +966,6 @@ IconData _paymentMethodIcon(PaymentMethod method) {
     PaymentMethod.venmo => Icons.account_balance_wallet_outlined,
     PaymentMethod.paypal => Icons.account_balance_wallet_outlined,
     PaymentMethod.zelle => Icons.account_balance_outlined,
+    PaymentMethod.cashApp => Icons.account_balance_wallet_outlined,
   };
 }

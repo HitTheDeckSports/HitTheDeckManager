@@ -1085,15 +1085,7 @@ String _tradeSubtitle(TradeTransaction trade) {
       : 'Cash paid with trade';
 }
 
-String _paymentMethodLabel(PaymentMethod method) {
-  return switch (method) {
-    PaymentMethod.cash => 'Cash',
-    PaymentMethod.card => 'Card',
-    PaymentMethod.venmo => 'Venmo',
-    PaymentMethod.paypal => 'PayPal',
-    PaymentMethod.zelle => 'Zelle',
-  };
-}
+String _paymentMethodLabel(PaymentMethod method) => method.label;
 
 String _searchableText(Iterable<String?> values) {
   return values

@@ -57,6 +57,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('settingsPaymentMethodsTile')), findsOneWidget);
     final signOut = find.byKey(const Key('settingsSignOutTile'));
     expect(signOut, findsOneWidget);
 

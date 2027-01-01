@@ -6,11 +6,13 @@ final class InventoryLabelData {
     required this.qrValue,
     required this.inventoryNumber,
     required this.displayName,
+    this.askingPriceCents,
   });
 
   final String qrValue;
   final String inventoryNumber;
   final String displayName;
+  final int? askingPriceCents;
 
   factory InventoryLabelData.fromInventoryItem(InventoryItem item) {
     final itemId = item.id?.trim();
@@ -34,6 +36,7 @@ final class InventoryLabelData {
           ? 'Not assigned'
           : inventoryNumber,
       displayName: displayName,
+      askingPriceCents: item.askingPriceCents,
     );
   }
 }

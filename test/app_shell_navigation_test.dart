@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hit_the_deck_manager/app/app_routes.dart';
 import 'package:hit_the_deck_manager/app/app_shell.dart';
+import 'package:hit_the_deck_manager/features/payments/application/payment_catalog.dart';
 import 'package:hit_the_deck_manager/features/authentication/domain/models/app_permissions.dart';
 import 'package:hit_the_deck_manager/features/authentication/presentation/providers/app_permissions_provider.dart';
 
@@ -27,6 +30,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const Key('globalSearchHeaderButton')), findsNothing);
+    expect(find.byKey(const Key('globalPaymentHeaderButton')), findsNothing);
     expect(find.byKey(const Key('globalSettingsHeaderButton')), findsNothing);
 
     await tester.tap(
@@ -176,6 +180,86 @@ void main() {
     expect(find.text('Dashboard destination'), findsOneWidget);
   });
 
+  testWidgets('payment header opens selector and returns to original screen', (
+    tester,
+  ) async {
+    final router = await _pump(tester);
+    router.go(AppRoutes.inventory);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('globalPaymentHeaderButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Payment QR codes'), findsOneWidget);
+
+    for (final method in ['zelle', 'cash_app', 'venmo']) {
+      await tester.tap(find.byKey(Key('paymentMethod_$method')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(Key('paymentQrDialog_$method')), findsOneWidget);
+      expect(find.byKey(Key('paymentQrImage_$method')), findsOneWidget);
+      await tester.tap(find.text('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Payment QR codes'), findsOneWidget);
+    }
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Inventory destination'), findsOneWidget);
+  });
+
+  testWidgets('unverified payment settings never display cached QR codes', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      catalog: PaymentCatalog(overrides: const [], verified: false),
+    );
+    await tester.tap(find.byKey(const Key('globalPaymentHeaderButton')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('could not be verified'), findsOneWidget);
+    expect(find.byKey(const Key('paymentMethod_zelle')), findsNothing);
+  });
+
+  testWidgets('payment selector includes new methods and omits disabled ones', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      catalog: PaymentCatalog(
+        verified: true,
+        overrides: [
+          const PaymentMethod(
+            id: 'zelle',
+            name: 'Zelle',
+            order: 0,
+            enabled: false,
+          ),
+          PaymentMethod(
+            id: 'paypal',
+            name: 'PayPal',
+            order: 3,
+            qrBytes: Uint8List.fromList([1, 2, 3]),
+          ),
+        ],
+      ),
+    );
+    await tester.tap(find.byKey(const Key('globalPaymentHeaderButton')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('paymentMethod_zelle')), findsNothing);
+    expect(find.byKey(const Key('paymentMethod_paypal')), findsOneWidget);
+  });
+
+  testWidgets('header accommodates payment action on a narrow phone', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _pump(tester);
+    expect(find.byKey(const Key('globalPaymentHeaderButton')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('standard shell retains core navigation', (tester) async {
     await _pump(tester);
     expect(find.byType(NavigationBar), findsOneWidget);
@@ -184,7 +268,7 @@ void main() {
   });
 }
 
-Future<GoRouter> _pump(WidgetTester tester) async {
+Future<GoRouter> _pump(WidgetTester tester, {PaymentCatalog? catalog}) async {
   final router = GoRouter(
     initialLocation: AppRoutes.dashboard,
     routes: [
@@ -243,6 +327,11 @@ Future<GoRouter> _pump(WidgetTester tester) async {
       overrides: [
         currentAppPermissionsProvider.overrideWithValue(
           const AppPermissions.ownerOrAdmin(),
+        ),
+        paymentCatalogProvider.overrideWith(
+          (ref) => Stream.value(
+            catalog ?? PaymentCatalog(overrides: const [], verified: true),
+          ),
         ),
       ],
       child: MaterialApp.router(routerConfig: router),
