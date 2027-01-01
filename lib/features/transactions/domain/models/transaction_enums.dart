@@ -7,7 +7,7 @@ enum TransactionType {
   askingPriceChange,
 }
 
-enum PaymentMethod { cash, card, venmo, paypal, zelle }
+enum PaymentMethod { cash, card, venmo, paypal, zelle, cashApp }
 
 extension TransactionTypeLabel on TransactionType {
   String get label {
@@ -30,6 +30,7 @@ extension PaymentMethodLabel on PaymentMethod {
       PaymentMethod.venmo => 'Venmo',
       PaymentMethod.paypal => 'PayPal',
       PaymentMethod.zelle => 'Zelle',
+      PaymentMethod.cashApp => 'Cash App',
     };
   }
 }

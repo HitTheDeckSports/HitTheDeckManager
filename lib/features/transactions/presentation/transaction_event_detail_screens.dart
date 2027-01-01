@@ -15,6 +15,7 @@ import '../domain/models/consignment_transaction.dart';
 import '../domain/models/disposal_reason.dart';
 import '../domain/models/disposal_transaction.dart';
 import '../domain/models/trade_transaction.dart';
+import '../domain/models/transaction_enums.dart';
 import 'providers/deal_providers.dart';
 import 'providers/transaction_providers.dart';
 import 'widgets/inventory_summary_card.dart';
@@ -132,10 +133,7 @@ class _TradeCashRows extends ConsumerWidget {
           ),
           if (trade.paymentMethod != null) ...[
             const Divider(),
-            _Row(
-              label: 'Payment Method',
-              value: _paymentMethod(trade.paymentMethod!.name),
-            ),
+            _Row(label: 'Payment Method', value: trade.paymentMethod!.label),
           ],
         ],
       );
@@ -151,10 +149,7 @@ class _TradeCashRows extends ConsumerWidget {
           ),
           if (trade.paymentMethod != null) ...[
             const Divider(),
-            _Row(
-              label: 'Payment Method',
-              value: _paymentMethod(trade.paymentMethod!.name),
-            ),
+            _Row(label: 'Payment Method', value: trade.paymentMethod!.label),
           ],
         ],
       );
@@ -196,10 +191,7 @@ class _TradeCashRows extends ConsumerWidget {
             ),
             if (sale != null && cashReceived > 0) ...[
               const Divider(),
-              _Row(
-                label: 'Payment Method',
-                value: _paymentMethod(sale.paymentMethod.name),
-              ),
+              _Row(label: 'Payment Method', value: sale.paymentMethod.label),
             ],
           ],
         );
@@ -719,12 +711,3 @@ class _Missing extends StatelessWidget {
 
 String _date(DateTime d) =>
     '${d.month.toString().padLeft(2, '0')}/${d.day.toString().padLeft(2, '0')}/${d.year}';
-
-String _paymentMethod(String name) => switch (name) {
-  'cash' => 'Cash',
-  'card' => 'Card',
-  'venmo' => 'Venmo',
-  'paypal' => 'PayPal',
-  'zelle' => 'Zelle',
-  _ => name,
-};

@@ -26,7 +26,7 @@ void main() {
       inventoryItemId: 'item-1',
       salePriceCents: 32500,
       saleDate: DateTime(2026, 8, 3),
-      paymentMethod: PaymentMethod.cash,
+      paymentMethod: PaymentMethod.cashApp,
       notes: 'Sold during tournament.',
       acquisitionValueCents: 20000,
     );
@@ -87,6 +87,7 @@ void main() {
     expect(find.text('Transaction Summary'), findsNothing);
     expect(find.text('Transaction Details'), findsOneWidget);
     expect(find.text('Financial Summary'), findsOneWidget);
+    expect(find.text('Cash App'), findsOneWidget);
 
     expect(find.text('BAT-2608-0001'), findsAtLeastNWidgets(1));
     expect(

@@ -13,6 +13,7 @@ import '../../inventory/domain/models/inventory_item.dart';
 import '../../inventory/presentation/providers/inventory_providers.dart';
 import '../../transactions/domain/models/deal.dart';
 import '../../transactions/domain/models/sale_transaction.dart';
+import '../../transactions/domain/models/transaction_enums.dart';
 import '../../transactions/presentation/providers/deal_providers.dart';
 import '../../transactions/presentation/providers/transaction_providers.dart';
 import '../application/universal_search.dart';
@@ -138,6 +139,7 @@ UniversalSearchEntry _saleEntry(
       buyerName,
       sale.buyerContactId,
       sale.paymentMethod.name,
+      sale.paymentMethod.label,
       sale.notes,
       sale.saleDate.toIso8601String(),
     ].whereType<String>().join(' '),

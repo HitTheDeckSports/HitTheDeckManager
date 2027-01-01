@@ -34,6 +34,26 @@ void main() {
       expect(data['tradeInCreditCents'], 5000);
     });
 
+    test('Cash App uses a distinct stable payment value and label', () {
+      final transaction = SaleTransaction(
+        inventoryItemId: 'inventory-1',
+        salePriceCents: 32500,
+        saleDate: DateTime.utc(2026, 8, 11),
+        paymentMethod: PaymentMethod.cashApp,
+        acquisitionValueCents: 20000,
+      );
+
+      final data = FirestoreTransactionMapper.saleToFirestore(transaction);
+      expect(data['paymentMethod'], 'cashApp');
+      expect(
+        PaymentMethod.values.byName(data['paymentMethod'] as String),
+        PaymentMethod.cashApp,
+      );
+      expect(PaymentMethod.cashApp.label, 'Cash App');
+      expect(PaymentMethod.cash.name, 'cash');
+      expect(transaction.profitCents, 12500);
+    });
+
     test('serializes repair transaction', () {
       final transaction = RepairTransaction(
         inventoryItemId: 'inventory-1',
