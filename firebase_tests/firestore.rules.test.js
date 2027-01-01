@@ -7,6 +7,8 @@ const {
 } = require('@firebase/rules-unit-testing');
 
 const {
+  Bytes,
+  serverTimestamp,
   deleteDoc,
   doc,
   getDoc,
@@ -243,6 +245,58 @@ async function main() {
         doc(rootOwner.firestore(), 'authorized_users', removableAdminEmail),
       ),
     );
+
+    // Payment destination edits are limited to Owner and active Admins;
+    // schema, revision, byte limits, and writer identity are enforced.
+    const paymentData = (uid, extra = {}) => ({
+      name: 'PayPal', order: 3, enabled: true, removed: false, revision: 1,
+      qrImage: Bytes.fromUint8Array(new Uint8Array([1, 2, 3])),
+      logoImage: null, updatedBy: uid, updatedAt: serverTimestamp(), ...extra,
+    });
+    const payment = (ctx, id = 'paypal') =>
+      doc(ctx.firestore(), 'payment_methods', id);
+
+    await assertSucceeds(setDoc(payment(admin), paymentData('admin-user')));
+    await assertSucceeds(getDoc(payment(rootOwner)));
+    await assertSucceeds(getDoc(payment(admin)));
+    for (const [ctx, uid] of [
+      [unauthenticated, 'anonymous'],
+      [unauthorized, 'unauthorized-user'],
+      [inactiveAdmin, 'inactive-admin-user'],
+      [legacyUser, 'legacy-user'],
+    ]) {
+      await assertFails(getDoc(payment(ctx)));
+      await assertFails(setDoc(payment(ctx, 'blocked'), paymentData(uid)));
+      await assertFails(updateDoc(payment(ctx), {
+        enabled: false, revision: 2, updatedBy: uid, updatedAt: serverTimestamp(),
+      }));
+    }
+    await assertFails(setDoc(payment(admin, 'missing-code'),
+      paymentData('admin-user', { qrImage: null })));
+    await assertFails(setDoc(payment(admin, 'oversize'),
+      paymentData('admin-user', {
+        qrImage: Bytes.fromUint8Array(new Uint8Array(819201)),
+      })));
+    await assertFails(setDoc(payment(admin, 'bad-logo'),
+      paymentData('admin-user', {
+        logoImage: Bytes.fromUint8Array(new Uint8Array(102401)),
+      })));
+    await assertFails(setDoc(payment(admin, 'spoofed'), paymentData('root-owner')));
+    await assertFails(setDoc(payment(admin, 'extra-field'),
+      paymentData('admin-user', { unexpected: true })));
+    await assertFails(updateDoc(payment(admin), {
+      enabled: false, revision: 3, updatedBy: 'admin-user', updatedAt: serverTimestamp(),
+    }));
+    await assertSucceeds(updateDoc(payment(rootOwner), {
+      enabled: false, revision: 2, updatedBy: 'root-owner', updatedAt: serverTimestamp(),
+    }));
+    await assertFails(deleteDoc(payment(rootOwner)));
+    await assertSucceeds(setDoc(payment(rootOwner, 'zelle'),
+      paymentData('root-owner', {
+        name: 'Zelle', order: 0, qrImage: null, enabled: false, removed: true,
+      })));
+    await assertSucceeds(setDoc(payment(admin, 'cash_app'),
+      paymentData('admin-user', { name: 'Cash App', order: 1, qrImage: null })));
 
     console.log('Firestore Owner/Admin security rules tests passed.');
   } finally {
